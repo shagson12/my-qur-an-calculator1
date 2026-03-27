@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qur'an Memorization Calculator - Plan Your Hifz Journey</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2a552c;
+            --primary-dark: #1e3d20;
+            --secondary: #b3331d;
+            --accent: #16801b;
+            --light: #f8f5e9;
+            --white: #ffffff;
+            --text: #333333;
+            --shadow: 0 5px 20px rgba(128, 28, 28, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #f8f5e9 0%, #e6f2e6 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+        }
+        
+        .app-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .app-logo {
+            width: 100px;
+            height: 100px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: white;
+            font-size: 40px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        
+        .subtitle {
+            color: var(--secondary);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+        
+        .progress-container {
+            background: var(--light);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--accent), var(--primary));
+            border-radius: 10px;
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+        
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .memorization-direction {
+            background: var(--light);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .direction-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        
+        .toggle-label {
+            font-weight: 600;
+            color: var(--primary);
+            margin-right: 15px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: var(--accent);
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+        
+        .direction-info {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(22, 128, 27, 0.2);
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+        }
+        
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0,0,0,0.1);
+        }
+        
+        button:active {
+            transform: translateY(-1px);
+        }
+        
+        #result {
+            margin-top: 25px;
+            padding: 25px;
+            background: linear-gradient(to bottom right, #eaffea, #f0fff0);
+            border-radius: 15px;
+            border-left: 5px solid var(--accent);
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .result-header {
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .completion-date {
+            font-size: 1.8rem;
+            color: var(--primary-dark);
+            text-align: center;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        
+        .result-details {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        
+        .note {
+            background-color: #fff4e6;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 5px solid #ff9900;
+            margin-top: 25px;
+            font-size: 0.95em;
+        }
+        
+        .note-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: #cc6600;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .feature {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .feature:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+     <div class="container">
+        <div class="app-header">
+            <div class="app-logo">
+                <img src="qur'an\17aee297-ae1a-46b4-9948-ab1dab6e9c73.jpeg" controls alt="" class="logo-image" style="width:60px; height:60px; border-radius:50%;">
+            </div>
+            <h1>Qur'an Memorization Calculator</h1>
+            <p class="subtitle">Plan and track your Hifz journey with precision</p>
+        </div>
+        
+        <div class="progress-container">
+            <h3><i class="fas fa-chart-line"></i> Your Progress Overview</h3>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-stats">
+                <span id="startPage">Page 1</span>
+                <span id="progressText">0% Complete</span>
+                <span id="endPage">Page 604</span>
+            </div>
+        </div>
+        
+        <div class="memorization-direction">
+            <h3><i class="fas fa-exchange-alt"></i> Memorization Direction</h3>
+            <div class="direction-toggle">
+                <span class="toggle-label" id="directionLabel">Al-Baqarah to An-Nas</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="reverseDirection">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="direction-info">
+                <p><strong>Forward (Al-Baqarah to An-Nas):</strong> Traditional approach, starting with longer surahs</p>
+                <p><strong>Reverse (An-Nas to Al-Baqarah):</strong> Starting with shorter surahs for early success and motivation</p>
+            </div>
+        </div>
+        
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="startDate"><i class="fas fa-calendar-alt"></i> Start Date</label>
+                <input type="date" id="startDate" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="currentPage"><i class="fas fa-book-open"></i> Current Page (Optional)</label>
+                <input type="number" id="currentPage" min="1" max="604" placeholder="1">
+            </div>
+        </div>
+        
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="dailyPages"><i class="fas fa-tasks"></i> Pages to Memorize per Day</label>
+                <div class="input-with-icon">
+                    <input type="number" id="dailyPages" min="0.25" max="20" step="0.25" value="1" required>
+                    <span class="input-icon">📄</span>
+                </div>
+                <small>You can use decimals (e.g., 0.5 for half a page)</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="daysOff"><i class="fas fa-calendar-times"></i> Revision Days per Week</label>
+                <div class="input-with-icon">
+                    <input type="number" id="daysOff" min="0" max="7" value="1" required>
+                    <span class="input-icon">🔄</span>
+                </div>
+                <small>Days with no new memorization, only revision</small>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="consistency"><i class="fas fa-bullseye"></i> Consistency Factor</label>
+            <select id="consistency">
+                <option value="1.0">Very Consistent (100%)</option>
+                <option value="1.1">Mostly Consistent (90%)</option>
+                <option value="1.2" selected>Moderately Consistent (80%)</option>
+                <option value="1.3">Somewhat Consistent (70%)</option>
+                <option value="1.5">Less Consistent (60%)</option>
+            </select>
+            <small>Accounts for potential missed days and slower progress</small>
+        </div>
+        
+        <button onclick="calculateFinishDate()">
+            <i class="fas fa-calculator"></i> Calculate My Finish Date
+        </button>
+        
+        <div class="features">
+            <div class="feature">
+                <i class="fas fa-mosque"></i>
+                <h3>Islamic Design</h3>
+                <p>Beautiful, respectful interface</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-chart-pie"></i>
+                <h3>Progress Tracking</h3>
+                <p>Visualize your journey</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-cogs"></i>
+                <h3>Customizable</h3>
+                <p>Adjust to your pace</p>
+            </div>
+        </div>
+        
+        <div id="result">
+            <h2 class="result-header"><i class="fas fa-calendar-check"></i> Your Projected Completion</h2>
+            <div class="completion-date" id="completionDate"></div>
+            
+            <div class="result-details">
+                <div class="detail-row">
+                    <span>Total Memorization Time:</span>
+                    <span id="totalTime"></span>
+                </div>
+                <div class="detail-row">
+                    <span>Pages Remaining:</span>
+                    <span id="pagesRemaining"></span>
+                </div>
+                <div class="detail-row">
+                    <span>Effective Days per Week:</span>
+                    <span id="effectiveDays"></span>
+                </div>
+                <div class="detail-row">
+                    <span>Memorization Direction:</span>
+                    <span id="memorizationDirection"></span>
+                </div>
+                <div class="detail-row">
+                    <span>Estimated Completion:</span>
+                    <span id="completionInfo"></span>
+                </div>
+            </div>
+            
+            <p style="text-align: center; margin-top: 15px;">
+                <em>This estimate includes a buffer for revision and potential delays. May Allah grant you consistency and make it easy for you. Ameen.</em>
+            </p>
+        </div>
+        
+        <div class="note">
+            <div class="note-title">
+                <i class="fas fa-lightbulb"></i>
+                <h3>Important Notes for Your Hifz Journey</h3>
+            </div>
+            <ul>
+                <li><strong>This is an estimate</strong> - Life events, consistency, and revision needs will affect the actual date.</li>
+                <li><strong>Revision is crucial</strong> - Dedicate separate time daily to review old pages to prevent forgetting.</li>
+                <li><strong>Work with a qualified teacher</strong> - Essential for correcting mistakes and proper tajweed.</li>
+                <li><strong>Quality over quantity</strong> - It's better to memorize less with perfection than more with errors.</li>
+                <li>May Allah make your journey easy and bless you in your efforts. Ameen.</li>
+            </ul>
+        </div>
+        
+        <footer>
+            <p>Qur'an Memorization Calculator • Made with ❤️ for the Qur'anic Memorizers</p>
+        </footer>
+    </div>
+
+    <script>
+        // Set today's date as the default start date
+        document.getElementById('startDate').valueAsDate = new Date();
+        
+        // Update progress bar based on current page
+        document.getElementById('currentPage').addEventListener('input', updateProgress);
+        
+        // Handle direction toggle
+        document.getElementById('reverseDirection').addEventListener('change', function() {
+            updateDirection();
+            updateProgress();
+        });
+        
+        function updateDirection() {
+            const isReverse = document.getElementById('reverseDirection').checked;
+            const directionLabel = document.getElementById('directionLabel');
+            const startPage = document.getElementById('startPage');
+            const endPage = document.getElementById('endPage');
+            
+            if (isReverse) {
+                directionLabel.textContent = "An-Nas to Al-Baqarah";
+                startPage.textContent = "Page 604";
+                endPage.textContent = "Page 1";
+            } else {
+                directionLabel.textContent = "Al-Baqarah to An-Nas";
+                startPage.textContent = "Page 1";
+                endPage.textContent = "Page 604";
+            }
+        }
+        
+        function updateProgress() {
+            const isReverse = document.getElementById('reverseDirection').checked;
+            let currentPage = parseInt(document.getElementById('currentPage').value) || 0;
+            
+            // Adjust progress calculation based on direction
+            let progressPercent;
+            if (isReverse) {
+                progressPercent = Math.min(100, ((604 - currentPage) / 604) * 100);
+            } else {
+                progressPercent = Math.min(100, (currentPage / 604) * 100);
+            }
+            
+            document.getElementById('progressFill').style.width = `${progressPercent}%`;
+            document.getElementById('progressText').textContent = `${progressPercent.toFixed(1)}% Complete`;
+        }
+        
+        function calculateFinishDate() {
+            // Get user input
+            const startDateInput = document.getElementById('startDate').value;
+            let currentPage = parseInt(document.getElementById('currentPage').value) || 0;
+            const dailyPages = parseFloat(document.getElementById('dailyPages').value);
+            const daysOffPerWeek = parseInt(document.getElementById('daysOff').value);
+            const consistencyFactor = parseFloat(document.getElementById('consistency').value);
+            const isReverse = document.getElementById('reverseDirection').checked;
+            
+            if (!startDateInput || dailyPages <= 0) {
+                alert("Please enter a valid start date and daily page goal.");
+                return;
+            }
+            
+            const totalPages = 604;
+            
+            // Adjust pages remaining based on direction
+            let pagesRemaining;
+            if (isReverse) {
+                pagesRemaining = currentPage; // When going backwards, current page is how far we've come from the end
+                if (currentPage === 0) pagesRemaining = totalPages;
+            } else {
+                pagesRemaining = totalPages - currentPage;
+                if (currentPage === 0) pagesRemaining = totalPages;
+            }
+            
+            if (pagesRemaining <= 0) {
+                alert("Masha'Allah! You have already completed memorizing the Qur'an!");
+                return;
+            }
+            
+            const effectiveDaysPerWeek = 7 - daysOffPerWeek;
+            const pagesPerWeek = dailyPages * effectiveDaysPerWeek;
+            
+            // Calculate total weeks needed with consistency factor
+            let totalWeeks = (pagesRemaining / pagesPerWeek) * consistencyFactor;
+            
+            // Start date
+            const startDate = new Date(startDateInput);
+            let finishDate = new Date(startDate);
+            
+            // Add the calculated days (weeks * 7 days)
+            const totalDays = Math.ceil(totalWeeks * 7);
+            finishDate.setDate(finishDate.getDate() + totalDays);
+            
+            // Format the date for display
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            const formattedFinishDate = finishDate.toLocaleDateString('en-US', options);
+            
+            // Calculate time information
+            const today = new Date();
+            const daysFromNow = Math.ceil((finishDate - today) / (1000 * 60 * 60 * 24));
+            const monthsFromNow = (daysFromNow / 30.44).toFixed(1);
+            const yearsFromNow = (daysFromNow / 365.25).toFixed(1);
+            
+            // Display the result
+            const resultDiv = document.getElementById('result');
+            document.getElementById('completionDate').textContent = formattedFinishDate;
+            document.getElementById('totalTime').textContent = `${Math.ceil(totalWeeks)} weeks | ${totalDays} days`;
+            document.getElementById('pagesRemaining').textContent = `${pagesRemaining} pages`;
+            document.getElementById('effectiveDays').textContent = `${effectiveDaysPerWeek} days`;
+            document.getElementById('memorizationDirection').textContent = isReverse ? "An-Nas to Al-Baqarah" : "Al-Baqarah to An-Nas";
+            
+            let completionText = "";
+            if (daysFromNow < 60) {
+                completionText = `In ${daysFromNow} days`;
+            } else if (daysFromNow < 365) {
+                completionText = `In ${monthsFromNow} months`;
+            } else {
+                completionText = `In ${yearsFromNow} years`;
+            }
+            
+            document.getElementById('completionInfo').textContent = completionText;
+            
+            resultDiv.style.display = 'block';
+            
+            // Scroll to result
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Initialize direction and progress
+        updateDirection();
+        updateProgress();
+    </script>
+</body>
+</html>
